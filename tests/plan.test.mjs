@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+
+const root = path.resolve(import.meta.dirname, "..");
+const context = { window: {} };
+context.window = context;
+vm.createContext(context);
+
+for (const file of [
+  "plan/core.js",
+  "plan/weeks-01-13.js",
+  "plan/weeks-14-19.js",
+  "plan/weeks-20-26.js",
+  "plan-data.js",
+]) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+}
+
+const plan = context.EmbeddedPlan;
+
+test("plan contains 26 complete weeks and 182 days", () => {
+  assert.equal(plan.weeks.length, 26);
+  assert.equal(plan.days.length, 182);
+  assert.equal(plan.phases.length, 7);
+  for (const week of plan.weeks) assert.equal(week.days.length, 7, `week ${week.number}`);
+});
+
+test("date range is continuous and starts on Monday", () => {
+  assert.equal(plan.startDate, "2027-01-04");
+  assert.equal(plan.endDate, "2027-07-04");
+  assert.equal(plan.days[0].weekday, "星期一");
+  for (let index = 1; index < plan.days.length; index += 1) {
+    const previous = plan.days[index - 1].dateObj;
+    const current = plan.days[index].dateObj;
+    assert.equal(current - previous, 24 * 60 * 60 * 1000);
+  }
+});
+
+test("daily workload matches the agreed schedule", () => {
+  for (const day of plan.days) {
+    if (day.type === "weekday") {
+      assert.equal(day.commuteMinutes, 60, `${day.date} commute`);
+      assert.equal(day.computerMinutes, 90, `${day.date} computer`);
+    } else {
+      assert.equal(day.commuteMinutes, 0, `${day.date} should have no commute`);
+      assert.equal(day.computerMinutes, 180, `${day.date} weekend`);
+    }
+    assert.equal(day.tasks.filter((task) => task.kind === "reflection").length, 1);
+  }
+});
+
+test("weekdays integrate learning, work, and closure without empty tasks", () => {
+  for (const day of plan.days) {
+    for (const task of day.tasks) {
+      assert.ok(task.title.trim().length > 0, `${day.date} task title`);
+      assert.ok(task.text.trim().length >= 8, `${day.date} task text`);
+      assert.ok(task.duration > 0, `${day.date} task duration`);
+    }
+    assert.ok(day.output.trim().length >= 6, `${day.date} output`);
+    assert.ok(day.reflectionPrompt.trim().length >= 8, `${day.date} reflection`);
+  }
+});
+
+test("every weekend includes or belongs to a weekly assessment cycle", () => {
+  const saturdayTests = plan.days.filter((day) => day.type === "saturday");
+  assert.equal(saturdayTests.length, 26);
+  for (const day of saturdayTests) {
+    assert.ok(day.test, `${day.date} test`);
+    assert.ok(day.test.questions.length >= 8, `${day.date} questions`);
+    assert.ok(day.test.checks.length >= 2, `${day.date} checks`);
+  }
+});
+
+test("the final phase contains job-search actions and no unfinished placeholders", () => {
+  const text = JSON.stringify(plan.days);
+  for (const forbidden of ["TODO", "Lorem ipsum", "stats.costume", "undefined"]) {
+    assert.equal(text.includes(forbidden), false, forbidden);
+  }
+  const finalWeeks = plan.weeks.filter((week) => week.phase === 7);
+  assert.equal(finalWeeks.length, 2);
+  assert.match(JSON.stringify(finalWeeks), /投递|简历|模拟面试/);
+});
