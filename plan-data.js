@@ -19,13 +19,6 @@
   const WEEKDAY_NAMES = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   const start = toDate(raw.meta.startDate);
   const phaseMap = new Map(raw.phases.map((phase) => [phase.id, phase]));
-  const flatRawDays = [];
-
-  raw.weeks.forEach((week) => {
-    week.days.forEach((day, dayIndex) => {
-      flatRawDays.push({ week, day, dayIndex });
-    });
-  });
 
   const task = (id, duration, kind, title, text, extra = {}) => ({
     id,
@@ -36,10 +29,14 @@
     ...extra,
   });
 
-  const days = raw.weeks.flatMap((week, weekIndex) => {
+  let dayCursor = start;
+  let dayOffset = 0;
+  const days = raw.weeks.flatMap((week) => {
     return week.days.map((source, dayIndex) => {
-      const offset = weekIndex * 7 + dayIndex;
-      const dateObj = addDays(start, offset);
+      const offset = dayOffset;
+      const dateObj = dayCursor;
+      dayOffset += 1;
+      dayCursor = addDays(dayCursor, 1);
       const date = formatDate(dateObj);
       const phase = phaseMap.get(week.phase);
       const isWeekday = source.type === "weekday";
@@ -147,7 +144,7 @@
           );
         });
 
-        const nextWeek = raw.weeks[weekIndex + 1];
+        const nextWeek = raw.weeks[raw.weeks.indexOf(week) + 1];
         tasks.push(
           task(
             `${date}:weekly-review`,
@@ -219,13 +216,18 @@
   });
 
   const daysByDate = new Map(days.map((day) => [day.date, day]));
-  const weeks = raw.weeks.map((week, index) => ({
-    ...week,
-    days: days.slice(index * 7, index * 7 + 7),
-    startDate: days[index * 7].date,
-    endDate: days[index * 7 + 6].date,
-    phaseInfo: phaseMap.get(week.phase),
-  }));
+  let weekCursor = 0;
+  const weeks = raw.weeks.map((week) => {
+    const weekDays = days.slice(weekCursor, weekCursor + week.days.length);
+    weekCursor += week.days.length;
+    return {
+      ...week,
+      days: weekDays,
+      startDate: weekDays[0].date,
+      endDate: weekDays[weekDays.length - 1].date,
+      phaseInfo: phaseMap.get(week.phase),
+    };
+  });
 
   const phases = raw.phases.map((phase) => {
     const phaseDays = days.filter((day) => day.phaseId === phase.id);

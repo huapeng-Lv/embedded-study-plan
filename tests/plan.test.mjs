@@ -21,17 +21,22 @@ for (const file of [
 
 const plan = context.EmbeddedPlan;
 
-test("plan contains 26 complete weeks and 182 days", () => {
-  assert.equal(plan.weeks.length, 26);
-  assert.equal(plan.days.length, 182);
-  assert.equal(plan.phases.length, 7);
-  for (const week of plan.weeks) assert.equal(week.days.length, 7, `week ${week.number}`);
+test("plan contains a 5-day kickoff, 26 complete weeks and 187 days", () => {
+  const mainWeeks = plan.weeks.filter((week) => week.number > 0);
+  const kickoff = plan.weeks.find((week) => week.number === 0);
+  assert.equal(mainWeeks.length, 26);
+  assert.equal(kickoff.days.length, 5);
+  assert.equal(plan.days.length, 187);
+  assert.equal(plan.phases.length, 8);
+  for (const week of mainWeeks) assert.equal(week.days.length, 7, `week ${week.number}`);
 });
 
-test("date range is continuous and starts on Monday", () => {
-  assert.equal(plan.startDate, "2027-01-04");
+test("date range is continuous and starts tomorrow, Wednesday", () => {
+  assert.equal(plan.startDate, "2026-12-30");
   assert.equal(plan.endDate, "2027-07-04");
-  assert.equal(plan.days[0].weekday, "星期一");
+  assert.equal(plan.days[0].weekday, "星期三");
+  assert.equal(plan.days[5].date, "2027-01-04");
+  assert.equal(plan.days[5].weekday, "星期一");
   for (let index = 1; index < plan.days.length; index += 1) {
     const previous = plan.days[index - 1].dateObj;
     const current = plan.days[index].dateObj;
@@ -66,7 +71,7 @@ test("weekdays integrate learning, work, and closure without empty tasks", () =>
 
 test("every weekend includes or belongs to a weekly assessment cycle", () => {
   const saturdayTests = plan.days.filter((day) => day.type === "saturday");
-  assert.equal(saturdayTests.length, 26);
+  assert.equal(saturdayTests.length, 27);
   for (const day of saturdayTests) {
     assert.ok(day.test, `${day.date} test`);
     assert.ok(day.test.questions.length >= 8, `${day.date} questions`);

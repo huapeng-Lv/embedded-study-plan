@@ -178,6 +178,10 @@
     return `${d.getMonth() + 1}月${d.getDate()}日`;
   }
 
+  function weekLabel(weekNumber) {
+    return weekNumber === 0 ? "开营启动营" : `第 ${weekNumber} 周`;
+  }
+
   function toast(message, tone = "default") {
     const element = $("#toast");
     element.textContent = message;
@@ -202,7 +206,7 @@
 
   function renderOverview() {
     const stats = totalStats();
-    const week = P.weeks[referenceWeek() - 1];
+    const week = P.weeks.find((item) => item.number === referenceWeek()) || P.weeks[0];
     const weekStats = aggregateDays(week.days);
     const streak = getStreak();
     const start = P.days[0].dateObj;
@@ -215,10 +219,10 @@
       const daysToStart = Math.ceil((start - new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)) / 86400000);
       eyebrow = "TIANJIN · EMBEDDED · 26 WEEKS";
       title = `距离开营还有 <em>${Math.max(0, daysToStart)}</em> 天`;
-      subtitle = "先读清 26 周路线，准备好开发板、C 工具链与固定学习时段。第 1 天从 2027 年 1 月 4 日开始。";
+      subtitle = `第 1 天从 ${dateLabel(P.startDate)} 开始：先完成 5 天启动营，再进入正式 26 周主线。`;
     } else if (now <= end) {
       const day = P.daysByDate.get(nowKey);
-      eyebrow = `第 ${day.weekNumber} 周 · ${day.phase.name}`;
+      eyebrow = `${weekLabel(day.weekNumber)} · ${day.phase.name}`;
       title = `第 <em>${day.dayIndex}</em> 天，把知识练成证据。`;
       subtitle = day.weekQuestion;
     } else {
@@ -239,7 +243,7 @@
       <article class="stat-card stat-card--teal">
         <span class="stat-label">本周完成</span>
         <strong>${weekStats.percent}<small>%</small></strong>
-        <span class="stat-note">第 ${week.number} 周 · ${weekStats.done}/${weekStats.total} 项</span>
+        <span class="stat-note">${weekLabel(week.number)} · ${weekStats.done}/${weekStats.total} 项</span>
       </article>
       <article class="stat-card stat-card--gold">
         <span class="stat-label">已投入</span>
@@ -248,7 +252,7 @@
       </article>
       <article class="stat-card stat-card--blue">
         <span class="stat-label">每日感悟</span>
-        <strong>${stats.reflections}<small>/ 182</small></strong>
+        <strong>${stats.reflections}<small>/ ${P.days.length}</small></strong>
         <span class="stat-note">把直觉变成可复盘的文字</span>
       </article>
     `;
@@ -278,7 +282,7 @@
         return `
           <button class="phase-item ${selected.phaseId === phase.id ? "is-selected" : ""} ${progress.active ? "is-active" : ""}"
             type="button" data-phase="${phase.id}" style="--phase:${phase.color};--phase-soft:${phase.soft}">
-            <span class="phase-index">0${phase.id}</span>
+            <span class="phase-index">${String(phase.id).padStart(2, "0")}</span>
             <span class="phase-copy">
               <strong>${escapeHtml(phase.name)}</strong>
               <small>${phase.range} · ${progress.percent}%</small>
@@ -426,7 +430,7 @@
           </div>
           <div class="day-tags">
             <span class="phase-tag" style="--phase:${phase.color};--phase-soft:${phase.soft}">${phase.shortName} · ${phase.name}</span>
-            <span class="week-tag">第 ${day.weekNumber} 周</span>
+            <span class="week-tag">${weekLabel(day.weekNumber)}</span>
             ${day.date === nowKey ? `<span class="today-tag">今天</span>` : ""}
           </div>
           <h2>${escapeHtml(day.title)}</h2>
@@ -490,7 +494,7 @@
           </section>
 
           <section class="week-brief" style="--phase:${phase.color}">
-            <div class="week-brief__label">WEEK ${String(day.weekNumber).padStart(2, "0")}</div>
+            <div class="week-brief__label">${day.weekNumber === 0 ? "KICKOFF" : `WEEK ${String(day.weekNumber).padStart(2, "0")}`}</div>
             <div>
               <strong>${escapeHtml(day.weekTheme)}</strong>
               <p>${escapeHtml(day.weekQuestion)}</p>
@@ -646,7 +650,7 @@
       `# ${day.date} · ${day.weekday}｜${day.title}`,
       "",
       `- 阶段：${day.phase.name}`,
-      `- 第 ${day.weekNumber} 周：${day.weekTheme}`,
+      `- ${weekLabel(day.weekNumber)}：${day.weekTheme}`,
       `- 目标：${day.goal}`,
       `- 完成：${stats.done}/${stats.total}（${stats.percent}%）`,
       `- 投入：${formatMinutes(stats.minutes)}`,

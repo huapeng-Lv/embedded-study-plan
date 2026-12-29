@@ -16,29 +16,32 @@ try {
   await page.screenshot({ path: "/tmp/embed-desktop.png", fullPage: true });
 
   assert.equal(await page.locator("#dayPanel .task-row").count() > 5, true, "day tasks rendered");
-  assert.equal(await page.locator("#calendarGrid [data-date]").count() >= 28, true, "calendar days rendered");
+  assert.equal(await page.locator("#calendarGrid [data-date]").count() >= 2, true, "kickoff calendar days rendered");
+  await page.locator("#nextMonth").click();
+  assert.equal(await page.locator("#calendarGrid [data-date]").count() >= 28, true, "main calendar month rendered");
+  await page.locator("#prevMonth").click();
   assert.match(await page.locator("#heroTitle").innerText(), /开营|第|收官/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no desktop overflow");
 
-  await page.locator('[data-task-id="2027-01-04:commute:0"]').check({ force: true });
+  await page.locator('[data-task-id="2026-12-30:commute:0"]').check({ force: true });
   await page.locator("#reflectionInput").fill("今天完成了工具链检查。真正动手后，我确认了编译报错要按链路定位。");
   await page.waitForTimeout(450);
   let saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
-  assert.ok(saved.completions["2027-01-04:commute:0"]);
-  assert.match(saved.notes["2027-01-04"].text, /工具链/);
+  assert.ok(saved.completions["2026-12-30:commute:0"]);
+  assert.match(saved.notes["2026-12-30"].text, /工具链/);
 
   await page.reload({ waitUntil: "networkidle" });
-  assert.equal(await page.locator('[data-task-id="2027-01-04:commute:0"]').isChecked(), true, "checkbox persists");
+  assert.equal(await page.locator('[data-task-id="2026-12-30:commute:0"]').isChecked(), true, "checkbox persists");
   assert.match(await page.locator("#reflectionInput").inputValue(), /工具链/);
 
-  await page.locator('[data-date="2027-01-09"]').click();
+  await page.locator('[data-date="2027-01-02"]').click();
   assert.equal(await page.locator(".test-paper").count(), 1, "Saturday test rendered");
   assert.equal(await page.locator(".test-questions li").count() >= 8, true, "test questions rendered");
   await page.locator("#scoreInput").fill("84");
   await page.locator('[data-action="save-score"]').click();
   await page.waitForTimeout(250);
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
-  assert.equal(saved.scores["2027-01-09"].score, 84);
+  assert.equal(saved.scores["2027-01-02"].score, 84);
 
   await page.locator("#settingsBtn").click();
   assert.equal(await page.locator("#settingsModal").getAttribute("aria-hidden"), "false");
@@ -54,14 +57,14 @@ try {
   await mobilePage.goto(base, { waitUntil: "networkidle" });
   await mobilePage.screenshot({ path: "/tmp/embed-mobile.png", fullPage: true });
   assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no mobile overflow");
-  await mobilePage.locator('[data-date="2027-01-04"]').click();
+  await mobilePage.locator('[data-date="2026-12-30"]').click();
   await mobilePage.waitForTimeout(350);
   assert.equal(await mobilePage.locator("#dayPanel").evaluate((element) => element.classList.contains("is-open")), true, "mobile sheet opens");
   await mobilePage.locator("#reflectionInput").fill("手机端也可以写下每日感悟，并自动保存在本机。");
   await mobilePage.waitForTimeout(350);
   await mobilePage.screenshot({ path: "/tmp/embed-mobile-sheet.png" });
   saved = await mobilePage.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
-  assert.match(saved.notes["2027-01-04"].text, /手机端/);
+  assert.match(saved.notes["2026-12-30"].text, /手机端/);
   await mobile.close();
 
   assert.deepEqual(errors, [], errors.join("\n"));
