@@ -23,10 +23,29 @@ try {
   assert.match(await page.locator("#heroTitle").innerText(), /开营|第|收官/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no desktop overflow");
 
+  assert.equal(await page.locator(".lecture-entry").count(), 1, "lecture entry rendered");
+  assert.match(await page.locator(".lecture-entry").innerText(), /地铁讲义/);
+  await page.locator('[data-action="open-lecture"]').click();
+  assert.equal(await page.locator("#lectureReader").getAttribute("aria-hidden"), "false");
+  assert.match(await page.locator("#readerTitle").innerText(), /源代码到程序/);
+  assert.equal(await page.locator(".lecture-point").count() >= 3, true, "lecture points");
+  assert.equal(await page.locator(".lecture-quiz__item").count() >= 2, true, "lecture self-check");
+  await page.locator('[data-font="2"]').click();
+  assert.equal(await page.locator(".reader__surface").getAttribute("data-font-size"), "2");
+  await page.locator("#readerNext").click();
+  assert.match(await page.locator("#readerTitle").innerText(), /变量、输入与条件/);
+  await page.waitForTimeout(250);
+  let saved;
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
+  assert.ok(saved.readings["2026-12-30"]?.updatedAt);
+  assert.ok(saved.readings["2026-12-31"]?.updatedAt);
+  await page.locator("#readerClose").click();
+  assert.equal(await page.locator("#lectureReader").getAttribute("aria-hidden"), "true");
+
   await page.locator('[data-task-id="2026-12-30:commute:0"]').check({ force: true });
   await page.locator("#reflectionInput").fill("今天完成了工具链检查。真正动手后，我确认了编译报错要按链路定位。");
   await page.waitForTimeout(450);
-  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
   assert.ok(saved.completions["2026-12-30:commute:0"]);
   assert.match(saved.notes["2026-12-30"].text, /工具链/);
 
@@ -60,6 +79,14 @@ try {
   await mobilePage.locator('[data-date="2026-12-30"]').click();
   await mobilePage.waitForTimeout(350);
   assert.equal(await mobilePage.locator("#dayPanel").evaluate((element) => element.classList.contains("is-open")), true, "mobile sheet opens");
+  await mobilePage.locator('[data-action="open-lecture"]').click();
+  await mobilePage.waitForTimeout(250);
+  assert.equal(await mobilePage.locator("#lectureReader").getAttribute("aria-hidden"), "false");
+  const readerBox = await mobilePage.locator(".reader__surface").boundingBox();
+  assert.equal(readerBox.width <= 390 && readerBox.height <= 844, true, "mobile reader fits viewport");
+  await mobilePage.screenshot({ path: "/tmp/embed-mobile-lecture.png" });
+  await mobilePage.locator("#readerClose").click();
+  await mobilePage.waitForTimeout(200);
   await mobilePage.locator("#reflectionInput").fill("手机端也可以写下每日感悟，并自动保存在本机。");
   await mobilePage.waitForTimeout(350);
   await mobilePage.screenshot({ path: "/tmp/embed-mobile-sheet.png" });

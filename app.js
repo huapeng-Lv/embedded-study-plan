@@ -6,6 +6,7 @@
   const { formatDate, toDate } = P.helpers;
   const STORAGE_KEY = "embed26.state.v1";
   const SYNC_KEY = "embed26.sync.v1";
+  const READER_FONT_KEY = "embed26.readerFont.v1";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -14,11 +15,13 @@
     completions: {},
     notes: {},
     scores: {},
+    readings: {},
     updatedAt: 0,
   });
 
   let state = loadJson(STORAGE_KEY, emptyState());
   state = { ...emptyState(), ...state };
+  state.readings = state.readings || {};
   let syncConfig = loadJson(SYNC_KEY, null);
   const now = new Date();
   const nowKey = formatDate(now);
@@ -32,6 +35,8 @@
     viewYear: P.daysByDate.get(initialDate).dateObj.getFullYear(),
     viewMonth: P.daysByDate.get(initialDate).dateObj.getMonth(),
     modalOpen: false,
+    readerOpen: false,
+    readerFont: Math.min(2, Math.max(0, Number(loadJson(READER_FONT_KEY, 1)) || 0)),
     saveTimer: null,
     syncTimer: null,
     syncing: false,
@@ -417,6 +422,8 @@
       (task) => !task.id.includes(":commute:") && task.kind !== "reflection"
     );
     const score = state.scores[day.date]?.score;
+    const lecture = window.EMBEDDED_LECTURES?.[day.date];
+    const lectureRead = Boolean(state.readings[day.date]);
     const prevDay = P.days[day.dayIndex - 2];
     const nextDay = P.days[day.dayIndex];
     const phase = day.phase;
@@ -447,6 +454,21 @@
         </div>
 
         <div class="day-panel__body">
+          ${
+            lecture
+              ? `
+                <button class="lecture-entry ${lectureRead ? "is-read" : ""}" type="button" data-action="open-lecture">
+                  <span class="lecture-entry__badge">M</span>
+                  <span class="lecture-entry__copy">
+                    <small>地铁讲义 · 约 ${lecture.minutes} 分钟 · 已缓存离线可读</small>
+                    <strong>${escapeHtml(lecture.title)}</strong>
+                    <em>${lectureRead ? "已读 · 点开复习" : "概念 · 图示/代码 · 易错点 · 自测答案"}</em>
+                  </span>
+                  <span class="lecture-entry__arrow">↗</span>
+                </button>
+              `
+              : ""
+          }
           ${
             day.isWeekend
               ? `<div class="weekend-note"><span>周末模式</span><strong>通勤任务已取消，改为一套闭卷周测 + 项目冲刺。</strong><small>${day.weekday}共 ${day.computerMinutes} 分钟，仍包含每日感悟。</small></div>`
@@ -532,6 +554,138 @@
   function renderAll() {
     renderGlobal();
     renderDayPanel();
+  }
+
+  function getLecture(date = ui.selectedDate) {
+    return window.EMBEDDED_LECTURES?.[date] || null;
+  }
+
+  function applyReaderFont() {
+    const surface = $(".reader__surface");
+    if (!surface) return;
+    surface.dataset.fontSize = String(ui.readerFont);
+    $$(".reader-font-tools [data-font]").forEach((button) => {
+      button.classList.toggle("is-active", Number(button.dataset.font) === ui.readerFont);
+    });
+    try {
+      localStorage.setItem(READER_FONT_KEY, JSON.stringify(ui.readerFont));
+    } catch (error) {
+      /* Reader font preference is optional. */
+    }
+  }
+
+  function renderLecture(date) {
+    const lecture = getLecture(date);
+    const day = getDay(date);
+    if (!lecture || !day) return;
+    state.readings[date] = { updatedAt: Date.now() };
+    persistSoon();
+    const previous = P.days[day.dayIndex - 2];
+    const next = P.days[day.dayIndex];
+    const hasPrevious = previous && getLecture(previous.date);
+    const hasNext = next && getLecture(next.date);
+    const reader = $("#lectureReader");
+    reader.dataset.date = date;
+    $("#readerScroll").innerHTML = `
+      <article class="lecture-article">
+        <header class="lecture-hero">
+          <div class="lecture-hero__tags">
+            <span class="phase-tag" style="--phase:${day.phase.color};--phase-soft:${day.phase.soft}">${escapeHtml(day.phase.name)}</span>
+            <span>${dateLabel(day.date)} · ${day.weekday}</span>
+            <span>${escapeHtml(lecture.chapterTitle)}</span>
+          </div>
+          <span class="mini-label">${lecture.kind === "lesson" ? "METRO LESSON" : lecture.kind === "review" ? "WEEKLY QUICK REVIEW" : "PROJECT FIELD GUIDE"} · ${lecture.minutes} MIN</span>
+          <h1 id="readerTitle">${escapeHtml(lecture.title)}</h1>
+          <p class="lecture-lead">${escapeHtml(lecture.lead)}</p>
+          <div class="lecture-hero__meta">
+            <span><i></i> ${escapeHtml(weekLabel(day.weekNumber))}</span>
+            <span><i></i> 离线缓存在 Service Worker</span>
+            <span><i></i> 地铁里不用找资料</span>
+          </div>
+        </header>
+
+        <section class="lecture-section">
+          <div class="lecture-section__head"><span>01</span><div><small>CORE IDEAS</small><h2>先把这几个点想明白</h2></div></div>
+          <div class="lecture-points">
+            ${lecture.points.map((point, index) => `<div class="lecture-point"><b>${String(index + 1).padStart(2, "0")}</b><p>${escapeHtml(point)}</p></div>`).join("")}
+          </div>
+        </section>
+
+        ${
+          lecture.diagram
+            ? `<section class="lecture-section"><div class="lecture-section__head"><span>02</span><div><small>MENTAL MODEL</small><h2>画在脑子里的图</h2></div></div><pre class="lecture-diagram">${escapeHtml(lecture.diagram)}</pre></section>`
+            : ""
+        }
+
+        ${
+          lecture.code
+            ? `<section class="lecture-section"><div class="lecture-section__head"><span>${lecture.diagram ? "03" : "02"}</span><div><small>CODE / FORMULA</small><h2>抄写一遍，再合上重写</h2></div></div><pre class="lecture-code"><code>${escapeHtml(lecture.code)}</code></pre></section>`
+            : ""
+        }
+
+        <section class="lecture-section">
+          <div class="lecture-section__head"><span>!</span><div><small>COMMON TRAPS</small><h2>最容易错在哪里</h2></div></div>
+          <div class="lecture-traps">
+            ${lecture.pitfalls.map((item) => `<div><span>×</span><p>${escapeHtml(item)}</p></div>`).join("")}
+          </div>
+        </section>
+
+        <section class="lecture-section">
+          <div class="lecture-section__head"><span>?</span><div><small>SELF CHECK</small><h2>合上讲义，先说答案</h2></div></div>
+          <div class="lecture-quiz">
+            ${lecture.quiz.map((item, index) => `<details class="lecture-quiz__item"><summary><b>${index + 1}</b><span>${escapeHtml(item.question)}</span><i>看答案</i></summary><p>${escapeHtml(item.answer)}</p></details>`).join("")}
+          </div>
+        </section>
+
+        ${
+          lecture.bridge
+            ? `<aside class="lecture-bridge"><span>BRIDGE TO TODAY'S LAB</span><strong>把阅读变成证据</strong><p>${escapeHtml(lecture.bridge)}</p></aside>`
+            : ""
+        }
+      </article>
+    `;
+    $("#readerPrev").disabled = !hasPrevious;
+    $("#readerNext").disabled = !hasNext;
+    $("#readerPrev").dataset.date = hasPrevious ? previous.date : "";
+    $("#readerNext").dataset.date = hasNext ? next.date : "";
+    $("#readerStatus").textContent = `已读 · ${dateLabel(date)}`;
+    $("#readerProgress").style.width = "0%";
+    $("#readerScroll").scrollTop = 0;
+    applyReaderFont();
+  }
+
+  function openLecture(date = ui.selectedDate) {
+    const lecture = getLecture(date);
+    if (!lecture) {
+      toast("这一天暂时没有讲义。", "default");
+      return;
+    }
+    ui.readerOpen = true;
+    renderLecture(date);
+    const reader = $("#lectureReader");
+    reader.classList.add("is-open");
+    reader.setAttribute("aria-hidden", "false");
+    document.body.classList.add("reader-open");
+    setTimeout(() => $("#readerClose")?.focus(), 80);
+  }
+
+  function closeReader() {
+    ui.readerOpen = false;
+    const reader = $("#lectureReader");
+    reader.classList.remove("is-open");
+    reader.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("reader-open");
+    renderGlobal();
+    renderDayPanel(true);
+  }
+
+  function updateReaderProgress() {
+    const scroller = $("#readerScroll");
+    const progress = $("#readerProgress");
+    if (!scroller || !progress) return;
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const percent = max > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)) : 0;
+    progress.style.width = `${percent}%`;
   }
 
   function selectDay(date, openSheet = true) {
@@ -699,7 +853,7 @@
       const value = Math.max(localValue, remoteValue);
       if (value) merged.completions[key] = value;
     }
-    for (const bucket of ["notes", "scores"]) {
+    for (const bucket of ["notes", "scores", "readings"]) {
       const allKeys = new Set([
         ...Object.keys(local[bucket] || {}),
         ...Object.keys(remote[bucket] || {}),
@@ -867,6 +1021,7 @@
         completions: outgoing.completions,
         notes: outgoing.notes,
         scores: outgoing.scores,
+        readings: outgoing.readings,
         updatedAt: outgoing.updatedAt || Date.now(),
       });
       const upload = await fetch(url, {
@@ -876,8 +1031,8 @@
       });
       if (!upload.ok) throw new Error((await upload.text()) || `HTTP ${upload.status}`);
       const localChanged =
-        JSON.stringify({ c: state.completions, n: state.notes, s: state.scores }) !==
-        JSON.stringify({ c: outgoing.completions, n: outgoing.notes, s: outgoing.scores });
+        JSON.stringify({ c: state.completions, n: state.notes, s: state.scores, r: state.readings }) !==
+        JSON.stringify({ c: outgoing.completions, n: outgoing.notes, s: outgoing.scores, r: outgoing.readings });
       state = outgoing;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       syncConfig.awaitingVerification = false;
@@ -1042,11 +1197,26 @@
       const action = event.target.closest("[data-action]")?.dataset.action;
       if (action === "save-score") saveScore();
       if (action === "export-day") exportCurrentDay();
+      if (action === "open-lecture") openLecture(ui.selectedDate);
       if (action === "close-day") closeDaySheet();
       const nav = event.target.closest("[data-nav-day]");
       if (nav?.dataset.navDay) selectDay(nav.dataset.navDay, true);
     });
     $("#dayBackdrop").addEventListener("click", closeDaySheet);
+    $("#readerClose").addEventListener("click", closeReader);
+    $$(".reader-font-tools [data-font]").forEach((button) => {
+      button.addEventListener("click", () => {
+        ui.readerFont = Number(button.dataset.font);
+        applyReaderFont();
+      });
+    });
+    $("#readerPrev").addEventListener("click", (event) => {
+      if (event.currentTarget.dataset.date) renderLecture(event.currentTarget.dataset.date);
+    });
+    $("#readerNext").addEventListener("click", (event) => {
+      if (event.currentTarget.dataset.date) renderLecture(event.currentTarget.dataset.date);
+    });
+    $("#readerScroll").addEventListener("scroll", updateReaderProgress, { passive: true });
     $("#settingsBtn").addEventListener("click", openSettings);
     $("#syncQuickBtn").addEventListener("click", openSettings);
     $("#sidebarSyncBtn").addEventListener("click", openSettings);
@@ -1102,9 +1272,11 @@
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        if (ui.modalOpen) closeSettings();
+        if (ui.readerOpen) closeReader();
+        else if (ui.modalOpen) closeSettings();
         else closeDaySheet();
       }
+      if (ui.readerOpen || ui.modalOpen) return;
       if (event.target.matches("input, textarea, select")) return;
       const day = getDay();
       if (event.key === "ArrowLeft" && P.days[day.dayIndex - 2]) selectDay(P.days[day.dayIndex - 2].date, true);

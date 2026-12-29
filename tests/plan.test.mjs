@@ -16,11 +16,13 @@ for (const file of [
   "plan/weeks-20-26.js",
   "plan/accelerator.js",
   "plan-data.js",
+  "lecture-notes.js",
 ]) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 }
 
 const plan = context.EmbeddedPlan;
+const lectures = context.EMBEDDED_LECTURES;
 
 test("plan contains a 5-day kickoff, 15 complete accelerator weeks and 110 days", () => {
   const mainWeeks = plan.weeks.filter((week) => week.number > 0);
@@ -109,4 +111,22 @@ test("applications begin on Feb 26 only after both projects have been released",
   assert.match(evidenceBefore, /项目一|工业/);
   assert.match(evidenceBefore, /机器人/);
   assert.match(evidenceBefore, /v1\.0/);
+});
+
+test("every study day has a substantive offline metro lecture with self-check answers", () => {
+  assert.equal(Object.keys(lectures).length, plan.days.length);
+  for (const day of plan.days) {
+    const lecture = lectures[day.date];
+    assert.ok(lecture, `${day.date} lecture missing`);
+    assert.ok(lecture.title.trim().length >= 4, `${day.date} title`);
+    assert.ok(lecture.lead.trim().length >= 12, `${day.date} lead`);
+    assert.ok(lecture.minutes >= 10, `${day.date} minutes`);
+    assert.ok(lecture.points.length >= 3, `${day.date} points`);
+    assert.ok(lecture.pitfalls.length >= 2, `${day.date} pitfalls`);
+    assert.ok(lecture.quiz.length >= 2, `${day.date} quiz`);
+    for (const question of lecture.quiz) {
+      assert.ok(question.question.trim().length > 4, `${day.date} quiz question`);
+      assert.ok(question.answer.trim().length > 3, `${day.date} quiz answer`);
+    }
+  }
 });

@@ -19,6 +19,7 @@
     <script defer src="./plan/weeks-20-26.js"></script>
     <script defer src="./plan/accelerator.js"></script>
     <script defer src="./plan-data.js"></script>
+    <script defer src="./lecture-notes.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
@@ -143,6 +144,32 @@
 
       <aside class="day-panel" id="dayPanel" aria-label="选中日期的学习计划"></aside>
       <div class="day-backdrop" id="dayBackdrop" aria-hidden="true"></div>
+    </div>
+
+    <div class="reader" id="lectureReader" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="reader__surface" data-font-size="1">
+        <header class="reader__bar">
+          <div class="reader__brand">
+            <span class="reader__badge">M</span>
+            <div><small>OFFLINE STUDY NOTES</small><strong>地铁讲义</strong></div>
+          </div>
+          <div class="reader__tools">
+            <div class="reader-font-tools" role="group" aria-label="调整讲义字号">
+              <button type="button" data-font="0" aria-label="小字号">A</button>
+              <button type="button" data-font="1" aria-label="标准字号">A</button>
+              <button type="button" data-font="2" aria-label="大字号">A</button>
+            </div>
+            <button class="reader__close" id="readerClose" type="button" aria-label="关闭讲义">×</button>
+          </div>
+        </header>
+        <div class="reader__progress" aria-hidden="true"><i id="readerProgress"></i></div>
+        <main class="reader__scroll" id="readerScroll"></main>
+        <footer class="reader__foot">
+          <button class="button button--ghost" id="readerPrev" type="button">← 上一天讲义</button>
+          <span id="readerStatus">离线可读</span>
+          <button class="button button--dark" id="readerNext" type="button">下一天讲义 →</button>
+        </footer>
+      </div>
     </div>
 
     <div class="modal" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
