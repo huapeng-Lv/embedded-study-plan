@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = process.env.BASE_URL || "http://127.0.0.1:4173";
+const browser = await chromium.launch({ headless: true });
+const errors = [];
+
+try {
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const page = await desktop.newPage();
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  });
+  await page.goto(base, { waitUntil: "networkidle" });
+  await page.screenshot({ path: "/tmp/embed-desktop.png", fullPage: true });
+
+  assert.equal(await page.locator("#dayPanel .task-row").count() > 5, true, "day tasks rendered");
+  assert.equal(await page.locator("#calendarGrid [data-date]").count() >= 28, true, "calendar days rendered");
+  assert.match(await page.locator("#heroTitle").innerText(), /开营|第|收官/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no desktop overflow");
+
+  await page.locator('[data-task-id="2027-01-04:commute:0"]').check({ force: true });
+  await page.locator("#reflectionInput").fill("今天完成了工具链检查。真正动手后，我确认了编译报错要按链路定位。");
+  await page.waitForTimeout(450);
+  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
+  assert.ok(saved.completions["2027-01-04:commute:0"]);
+  assert.match(saved.notes["2027-01-04"].text, /工具链/);
+
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator('[data-task-id="2027-01-04:commute:0"]').isChecked(), true, "checkbox persists");
+  assert.match(await page.locator("#reflectionInput").inputValue(), /工具链/);
+
+  await page.locator('[data-date="2027-01-09"]').click();
+  assert.equal(await page.locator(".test-paper").count(), 1, "Saturday test rendered");
+  assert.equal(await page.locator(".test-questions li").count() >= 8, true, "test questions rendered");
+  await page.locator("#scoreInput").fill("84");
+  await page.locator('[data-action="save-score"]').click();
+  await page.waitForTimeout(250);
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
+  assert.equal(saved.scores["2027-01-09"].score, 84);
+
+  await page.locator("#settingsBtn").click();
+  assert.equal(await page.locator("#settingsModal").getAttribute("aria-hidden"), "false");
+  assert.equal(await page.locator("#createVaultForm").count(), 1);
+  assert.equal(await page.locator(".archive-card").count(), 4);
+  await page.screenshot({ path: "/tmp/embed-settings.png" });
+  await page.locator(".modal__close").click();
+  await desktop.close();
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true });
+  const mobilePage = await mobile.newPage();
+  mobilePage.on("pageerror", (error) => errors.push(`mobile pageerror: ${error.message}`));
+  await mobilePage.goto(base, { waitUntil: "networkidle" });
+  await mobilePage.screenshot({ path: "/tmp/embed-mobile.png", fullPage: true });
+  assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no mobile overflow");
+  await mobilePage.locator('[data-date="2027-01-04"]').click();
+  await mobilePage.waitForTimeout(350);
+  assert.equal(await mobilePage.locator("#dayPanel").evaluate((element) => element.classList.contains("is-open")), true, "mobile sheet opens");
+  await mobilePage.locator("#reflectionInput").fill("手机端也可以写下每日感悟，并自动保存在本机。");
+  await mobilePage.waitForTimeout(350);
+  await mobilePage.screenshot({ path: "/tmp/embed-mobile-sheet.png" });
+  saved = await mobilePage.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
+  assert.match(saved.notes["2027-01-04"].text, /手机端/);
+  await mobile.close();
+
+  assert.deepEqual(errors, [], errors.join("\n"));
+  console.log(JSON.stringify({ ok: true, desktop: "/tmp/embed-desktop.png", mobile: "/tmp/embed-mobile.png", sheet: "/tmp/embed-mobile-sheet.png", settings: "/tmp/embed-settings.png" }));
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#153a34">
+    <meta name="description" content="为天津嵌入式求职定制的 26 周学习日历：每日任务、地铁学习、周末测验、每日感悟、加密同步与学习档案。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EMBED/26">
+    <title>EMBED/26 · 嵌入式求职学习日历</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./plan/core.js"></script>
+    <script defer src="./plan/weeks-01-13.js"></script>
+    <script defer src="./plan/weeks-14-19.js"></script>
+    <script defer src="./plan/weeks-20-26.js"></script>
+    <script defer src="./plan-data.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">跳到学习日历</a>
+    <div class="ambient ambient--one" aria-hidden="true"></div>
+    <div class="ambient ambient--two" aria-hidden="true"></div>
+    <div class="circuit-texture" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="学习路线与进度">
+        <div class="sidebar__top">
+          <button class="brand" id="brandHome" type="button" aria-label="回到当前学习日">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 44 44" role="img">
+                <path d="M11 12.5h22v19H11z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M16 17h12v10H16zM7 17h4M7 22h4M7 27h4M33 17h4M33 22h4M33 27h4M16 8v4M22 8v4M28 8v4M16 32v4M22 32v4M28 32v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="22" cy="22" r="2.2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="brand-copy"><strong>EMBED<span>/</span>26</strong><small>LEARN × BUILD × SHIP</small></span>
+          </button>
+
+          <div class="target-card">
+            <div class="target-card__top">
+              <span class="live-dot"><i></i> TIANJIN · OFFER TRACK</span>
+              <span class="target-years">26 WEEKS</span>
+            </div>
+            <div class="progress-orbit" id="overallRing" style="--value:0deg">
+              <div class="progress-orbit__inner">
+                <strong id="overallPercent">0%</strong>
+                <small>总进度</small>
+              </div>
+              <span class="orbit-chip orbit-chip--one"></span>
+              <span class="orbit-chip orbit-chip--two"></span>
+            </div>
+            <div class="target-card__meta">
+              <div><span>目标岗位</span><strong>嵌入式 MCU / RTOS / IoT</strong></div>
+              <div><span>薪资底线</span><strong>6000+ 元/月</strong></div>
+              <div><span>完成情况</span><strong id="overallFraction">0 / 0 项</strong></div>
+            </div>
+            <div class="target-card__hours">
+              <span id="overallHours">0h 已投入</span>
+              <small id="totalHoursHint">全程约 0 小时</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar__scroll">
+          <div class="sidebar-label"><span>ROADMAP</span><small>点击阶段跳转</small></div>
+          <nav class="phase-list" id="phaseList" aria-label="七个学习阶段"></nav>
+          <div class="route-principle">
+            <span class="route-principle__icon">↗</span>
+            <div><strong>求职从第 17 周并行开始</strong><p>不是学完再投。前 16 周先把可证明的 MCU/RTOS 能力做出来，随后边做网关与机器人、边校准简历和面试。</p></div>
+          </div>
+        </div>
+
+        <button class="sidebar__sync" id="sidebarSyncBtn" type="button">
+          <span class="sync-dot is-local" id="sidebarSyncDot"></span>
+          <span><small>DATA & SYNC</small><strong id="sidebarSyncText">仅保存在这台设备</strong></span>
+          <i>↗</i>
+        </button>
+      </aside>
+
+      <main class="workspace" id="mainContent">
+        <header class="hero">
+          <div class="hero__copy">
+            <span class="eyebrow" id="heroEyebrow">TIANJIN · EMBEDDED · 26 WEEKS</span>
+            <h1 id="heroTitle">把 182 天，变成作品和面试答案。</h1>
+            <p id="heroSubtitle">从 C 语言重启，到 STM32、FreeRTOS、工业采集、IoT 网关和桌面对话机器人。</p>
+          </div>
+          <div class="hero__actions">
+            <button class="button button--glass" id="todayBtn" type="button"><span class="button-icon">↺</span> 今天</button>
+            <button class="button button--light" id="syncQuickBtn" type="button"><span class="button-icon">⇄</span> 同步与备份</button>
+            <button class="icon-button icon-button--light" id="settingsBtn" type="button" aria-label="打开档案设置" title="档案设置">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.2 13.4c.1-.5.1-1 .1-1.4s0-.9-.1-1.4l2-1.5-2-3.4-2.3.9c-.7-.5-1.5-1-2.3-1.2L14.2 3h-4.4l-.4 2.4c-.9.3-1.6.7-2.3 1.2l-2.3-.9-2 3.4 2 1.5c-.1.5-.1.9-.1 1.4s0 .9.1 1.4l-2 1.5 2 3.4 2.3-.9c.7.5 1.5 1 2.3 1.2l.4 2.4h4.4l.4-2.4c.9-.3 1.6-.7 2.3-1.2l2.3.9 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="stats-grid" id="statsGrid" aria-label="学习统计"></section>
+
+        <section class="calendar-card" aria-labelledby="monthTitle">
+          <div class="calendar-head">
+            <div class="calendar-title">
+              <span class="eyebrow eyebrow--ink">STUDY CALENDAR</span>
+              <div class="calendar-title__row">
+                <h2 id="monthTitle">2027年 1月</h2>
+                <span id="monthSubtitle">日历</span>
+              </div>
+            </div>
+            <div class="calendar-controls">
+              <div class="month-switcher" role="group" aria-label="切换月份">
+                <button type="button" id="prevMonth" aria-label="上个月">←</button>
+                <span>MONTH</span>
+                <button type="button" id="nextMonth" aria-label="下个月">→</button>
+              </div>
+              <button class="button button--small button--light calendar-today" id="openTodayBtn" type="button">定位当前学习日</button>
+            </div>
+          </div>
+          <div class="weekday-row" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span><span class="weekend">日</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-foot">
+            <div class="legend">
+              <span><i class="legend-dot is-complete"></i> 已完成</span>
+              <span><i class="legend-dot is-partial"></i> 进行中</span>
+              <span><i class="legend-dot is-today"></i> 今天</span>
+              <span><i class="legend-dot is-test"></i> 周末测验</span>
+            </div>
+            <p class="calendar-tip"><kbd>←</kbd><kbd>→</kbd> 切换日期 · 点击任意计划日查看当天任务</p>
+          </div>
+        </section>
+
+        <div class="phase-strip" id="phaseStrip" aria-label="学习阶段快捷跳转"></div>
+
+        <footer class="workspace-foot">
+          <span>EMBED/26 · TIANJIN OFFER TRACK</span>
+          <p>计划是基线，不是枷锁：每日先完成最小交付，遇到真实瓶颈用复盘调整下周，而不是悄悄跳过证据。</p>
+        </footer>
+      </main>
+
+      <aside class="day-panel" id="dayPanel" aria-label="选中日期的学习计划"></aside>
+      <div class="day-backdrop" id="dayBackdrop" aria-hidden="true"></div>
+    </div>
+
+    <div class="modal" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal__surface">
+        <div class="modal__head">
+          <div>
+            <span class="eyebrow eyebrow--ink">STUDY ARCHIVE</span>
+            <h2 id="settingsTitle">同步与学习档案</h2>
+            <p>本机自动保存；需要跨设备时，再开启端到端加密同步。</p>
+          </div>
+          <button class="modal__close" type="button" aria-label="关闭窗口">×</button>
+        </div>
+        <div class="modal__body" id="settingsBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
