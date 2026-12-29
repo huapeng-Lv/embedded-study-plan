@@ -6,6 +6,8 @@ ROOT_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 LOCAL_GIT="$ROOT_DIR/node_modules/dugite/git/bin/git"
 
 if [ -x "$LOCAL_GIT" ]; then
+  GIT_EXEC_PATH="$ROOT_DIR/node_modules/dugite/git/libexec/git-core"
+  export GIT_EXEC_PATH
   exec "$LOCAL_GIT" "$@"
 fi
 
