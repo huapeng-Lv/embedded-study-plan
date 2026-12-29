@@ -1,4 +1,4 @@
-const CACHE = "embed26-v2";
+const CACHE = "embed15-v1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./plan/weeks-01-13.js",
   "./plan/weeks-14-19.js",
   "./plan/weeks-20-26.js",
+  "./plan/accelerator.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

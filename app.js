@@ -217,9 +217,9 @@
 
     if (now < start) {
       const daysToStart = Math.ceil((start - new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)) / 86400000);
-      eyebrow = "TIANJIN · EMBEDDED · 26 WEEKS";
+      eyebrow = `TIANJIN · EMBEDDED · ${P.meta.totalWeeks} WEEKS`;
       title = `距离开营还有 <em>${Math.max(0, daysToStart)}</em> 天`;
-      subtitle = `第 1 天从 ${dateLabel(P.startDate)} 开始：先完成 5 天启动营，再进入正式 26 周主线。`;
+      subtitle = `第 1 天从 ${dateLabel(P.startDate)} 开始：先完成 5 天启动营，再进入 ${P.meta.totalWeeks} 周加速主线；${dateLabel(P.meta.applicationStartDate)} 开始首批投递。`;
     } else if (now <= end) {
       const day = P.daysByDate.get(nowKey);
       eyebrow = `${weekLabel(day.weekNumber)} · ${day.phase.name}`;
@@ -227,7 +227,7 @@
       subtitle = day.weekQuestion;
     } else {
       eyebrow = "BUILD · DOCUMENT · INTERVIEW";
-      title = "26 周计划已收官，继续<em>投递与复盘</em>。";
+      title = `${P.meta.totalWeeks} 周加速计划已收官，继续<em>投递与复盘</em>。`;
       subtitle = "用面试反馈决定下一轮学习；保持每日投递、每周口试与项目输出。";
     }
 
@@ -449,7 +449,7 @@
         <div class="day-panel__body">
           ${
             day.isWeekend
-              ? `<div class="weekend-note"><span>周末模式</span><strong>通勤任务已取消，改为一套闭卷周测 + 项目冲刺。</strong><small>${day.weekday}共 180 分钟，仍包含每日感悟。</small></div>`
+              ? `<div class="weekend-note"><span>周末模式</span><strong>通勤任务已取消，改为一套闭卷周测 + 项目冲刺。</strong><small>${day.weekday}共 ${day.computerMinutes} 分钟，仍包含每日感悟。</small></div>`
               : ""
           }
           ${

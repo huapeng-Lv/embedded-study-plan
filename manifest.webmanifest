@@ -1,7 +1,7 @@
 {
-  "name": "EMBED/26 · 嵌入式求职学习日历",
-  "short_name": "EMBED/26",
-  "description": "26 周嵌入式求职学习计划：每日任务、通勤学习、周末测验与每日感悟。",
+  "name": "EMBED/15 · 嵌入式求职学习日历",
+  "short_name": "EMBED/15",
+  "description": "15 周嵌入式求职加速计划：2月15日开始投递，边面试边完成工业采集与对话机器人项目。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

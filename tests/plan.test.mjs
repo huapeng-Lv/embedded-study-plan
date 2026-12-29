@@ -14,6 +14,7 @@ for (const file of [
   "plan/weeks-01-13.js",
   "plan/weeks-14-19.js",
   "plan/weeks-20-26.js",
+  "plan/accelerator.js",
   "plan-data.js",
 ]) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
@@ -21,19 +22,19 @@ for (const file of [
 
 const plan = context.EmbeddedPlan;
 
-test("plan contains a 5-day kickoff, 26 complete weeks and 187 days", () => {
+test("plan contains a 5-day kickoff, 15 complete accelerator weeks and 110 days", () => {
   const mainWeeks = plan.weeks.filter((week) => week.number > 0);
   const kickoff = plan.weeks.find((week) => week.number === 0);
-  assert.equal(mainWeeks.length, 26);
+  assert.equal(mainWeeks.length, 15);
   assert.equal(kickoff.days.length, 5);
-  assert.equal(plan.days.length, 187);
-  assert.equal(plan.phases.length, 8);
+  assert.equal(plan.days.length, 110);
+  assert.equal(plan.phases.length, 6);
   for (const week of mainWeeks) assert.equal(week.days.length, 7, `week ${week.number}`);
 });
 
 test("date range is continuous and starts tomorrow, Wednesday", () => {
   assert.equal(plan.startDate, "2026-12-30");
-  assert.equal(plan.endDate, "2027-07-04");
+  assert.equal(plan.endDate, "2027-04-18");
   assert.equal(plan.days[0].weekday, "星期三");
   assert.equal(plan.days[5].date, "2027-01-04");
   assert.equal(plan.days[5].weekday, "星期一");
@@ -44,14 +45,19 @@ test("date range is continuous and starts tomorrow, Wednesday", () => {
   }
 });
 
-test("daily workload matches the agreed schedule", () => {
+test("daily workload matches the intensified pre-application schedule", () => {
   for (const day of plan.days) {
+    const computerMinutes = day.tasks
+      .filter((task) => !task.id.includes(":commute:"))
+      .reduce((sum, task) => sum + task.duration, 0);
     if (day.type === "weekday") {
       assert.equal(day.commuteMinutes, 60, `${day.date} commute`);
-      assert.equal(day.computerMinutes, 90, `${day.date} computer`);
+      const expected = day.weekNumber >= 1 && day.weekNumber <= 8 ? 105 : 90;
+      assert.equal(computerMinutes, expected, `${day.date} computer`);
     } else {
       assert.equal(day.commuteMinutes, 0, `${day.date} should have no commute`);
-      assert.equal(day.computerMinutes, 180, `${day.date} weekend`);
+      const expected = day.weekNumber >= 1 && day.weekNumber <= 8 ? 240 : 180;
+      assert.equal(computerMinutes, expected, `${day.date} weekend`);
     }
     assert.equal(day.tasks.filter((task) => task.kind === "reflection").length, 1);
   }
@@ -71,7 +77,7 @@ test("weekdays integrate learning, work, and closure without empty tasks", () =>
 
 test("every weekend includes or belongs to a weekly assessment cycle", () => {
   const saturdayTests = plan.days.filter((day) => day.type === "saturday");
-  assert.equal(saturdayTests.length, 27);
+  assert.equal(saturdayTests.length, 16);
   for (const day of saturdayTests) {
     assert.ok(day.test, `${day.date} test`);
     assert.ok(day.test.questions.length >= 8, `${day.date} questions`);
@@ -84,7 +90,23 @@ test("the final phase contains job-search actions and no unfinished placeholders
   for (const forbidden of ["TODO", "Lorem ipsum", "stats.costume", "undefined"]) {
     assert.equal(text.includes(forbidden), false, forbidden);
   }
-  const finalWeeks = plan.weeks.filter((week) => week.phase === 7);
+  const finalWeeks = plan.weeks.filter((week) => week.phase === 5);
   assert.equal(finalWeeks.length, 2);
   assert.match(JSON.stringify(finalWeeks), /投递|简历|模拟面试/);
+});
+
+test("applications begin on Feb 26 only after both projects have been released", () => {
+  const applicationDay = plan.daysByDate.get(plan.meta.applicationStartDate);
+  assert.equal(plan.meta.applicationStartDate, "2027-02-26");
+  assert.equal(applicationDay.weekday, "星期五");
+  assert.match(applicationDay.title, /首批投递/);
+  const closeTask = applicationDay.tasks.find((task) => task.kind === "close");
+  assert.match(closeTask.text, /首批投递日/);
+  const evidenceBefore = plan.days
+    .filter((day) => day.date < applicationDay.date)
+    .map((day) => `${day.title} ${day.output} ${day.tasks.map((task) => task.text).join(" ")}`)
+    .join(" ");
+  assert.match(evidenceBefore, /项目一|工业/);
+  assert.match(evidenceBefore, /机器人/);
+  assert.match(evidenceBefore, /v1\.0/);
 });
