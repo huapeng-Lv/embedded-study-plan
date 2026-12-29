@@ -62,7 +62,7 @@ npm run check
 
 1. 每天学习结束，在当天详情里点“导出今日 Markdown”或“导出学习档案”。
 2. 把导出的文件放到 `journals/2027-01-04.md` 这类路径，先检查是否含不想公开的内容。
-3. `git add journals && git commit -m "study: 2027-01-04" && git push`。
+3. 这台新 Mac 还没有安装 Apple 命令行开发者工具，因此仓库内已准备了便携 Git：`./scripts/git add journals && ./scripts/git commit -m "study: 2027-01-04" && ./scripts/git push`。
 
 网页绝不保存或硬编码任何云模型 API Key、GitHub Token 或个人录音。机器人项目的服务端密钥放在 `voice_backend/.env`（由 `.gitignore` 忽略）；仓库和演示视频使用前要再做一次秘密扫描。
 
