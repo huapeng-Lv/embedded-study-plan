@@ -1,6 +1,8 @@
 .DS_Store
 .tools/
 node_modules/
+dist/
+.edgeone/
 *.log
 *.tmp
 .env
