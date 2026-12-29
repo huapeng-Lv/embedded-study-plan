@@ -79,6 +79,20 @@ async function main() {
     baseTree = parentCommit.tree.sha;
   } catch (error) {
     if (error.status !== 404 && error.status !== 409) throw error;
+    // GitHub's Git Data API rejects blob creation until an empty repository
+    // has at least one commit, so seed the branch through the Contents API.
+    await api(`/repos/${owner}/${repoName}/contents/.nojekyll`, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: "chore: initialize site repository",
+        content: Buffer.from("\n").toString("base64"),
+        branch,
+      }),
+    });
+    const ref = await api(`/repos/${owner}/${repoName}/git/ref/heads/${branch}`);
+    parentSha = ref.object.sha;
+    const parentCommit = await api(`/repos/${owner}/${repoName}/git/commits/${parentSha}`);
+    baseTree = parentCommit.tree.sha;
   }
 
   const files = await collectFiles(root);
