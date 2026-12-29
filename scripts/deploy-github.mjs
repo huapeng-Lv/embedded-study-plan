@@ -172,8 +172,8 @@ async function main() {
     JSON.stringify(
       {
         repository: `https://github.com/${owner}/${repoName}`,
-        pages: pages.html_url || `https://${owner.toLowerCase()}.github.io/${repoName}/`,
-        pagesStatus: pages.status,
+        pages: pages?.html_url || `https://${owner.toLowerCase()}.github.io/${repoName}/`,
+        pagesStatus: pages?.status || "building",
         commit: commit.sha,
         files: files.length,
       },
