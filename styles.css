@@ -2452,6 +2452,99 @@ kbd {
   background: var(--coral);
 }
 
+.lecture-plain {
+  margin-top: 24px;
+  padding: 19px 20px;
+  border: 1px solid #cbdcae;
+  border-radius: 19px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(223, 246, 123, 0.7), transparent 13rem),
+    #f4faeb;
+}
+
+.lecture-plain > span {
+  color: #5c723a;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.lecture-plain p {
+  margin: 8px 0 0;
+  color: #263f38;
+  font-size: calc(var(--reader-lead) + 1px);
+  font-weight: 570;
+  line-height: 1.75;
+}
+
+.lecture-glossary {
+  margin-top: 14px;
+  padding: 18px 18px 16px;
+  border: 1px solid #ded7cc;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.lecture-glossary__head > span {
+  color: var(--coral);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.lecture-glossary__head h2 {
+  margin: 3px 0 0;
+  color: var(--ink-deep);
+  font-family: var(--font-display);
+  font-size: calc(var(--reader-lead) + 2px);
+}
+
+.lecture-glossary__head p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: var(--reader-small);
+  line-height: 1.55;
+}
+
+.lecture-glossary dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 13px 0 0;
+}
+
+.lecture-glossary dl > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid #ebe5dc;
+  border-radius: 11px;
+  background: #fffdf9;
+}
+
+.lecture-glossary dt {
+  align-self: start;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: #6e4e42;
+  font-family: var(--font-mono);
+  font-size: calc(var(--reader-small) - 1px);
+  font-weight: 750;
+  white-space: nowrap;
+  background: #fff0ea;
+}
+
+.lecture-glossary dd {
+  margin: 0;
+  color: #50625c;
+  font-size: var(--reader-small);
+  line-height: 1.55;
+}
+
 .lecture-section {
   padding-top: 31px;
 }
@@ -3660,6 +3753,19 @@ body.reader-open {
 
   .lecture-section {
     padding-top: 26px;
+  }
+
+  .lecture-plain {
+    margin-top: 20px;
+    padding: 16px;
+  }
+
+  .lecture-glossary {
+    padding: 15px 13px 13px;
+  }
+
+  .lecture-glossary dl {
+    grid-template-columns: 1fr;
   }
 
   .lecture-point {

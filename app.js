@@ -604,6 +604,28 @@
           </div>
         </header>
 
+        <section class="lecture-plain">
+          <span>先听人话版 · 不要求现在记住术语</span>
+          <p>${escapeHtml(lecture.plain || lecture.lead)}</p>
+        </section>
+
+        ${
+          lecture.glossary?.length
+            ? `
+              <section class="lecture-glossary">
+                <div class="lecture-glossary__head">
+                  <span>TERM CARDS</span>
+                  <h2>看不懂的词，先查这里</h2>
+                  <p>这些词会在下面的讲解里出现，先知道“它大概在干什么”就够了。</p>
+                </div>
+                <dl>
+                  ${lecture.glossary.map((item) => `<div><dt>${escapeHtml(item.term)}</dt><dd>${escapeHtml(item.definition)}</dd></div>`).join("")}
+                </dl>
+              </section>
+            `
+            : ""
+        }
+
         <section class="lecture-section">
           <div class="lecture-section__head"><span>01</span><div><small>CORE IDEAS</small><h2>先把这几个点想明白</h2></div></div>
           <div class="lecture-points">

@@ -124,9 +124,32 @@ test("every study day has a substantive offline metro lecture with self-check an
     assert.ok(lecture.points.length >= 3, `${day.date} points`);
     assert.ok(lecture.pitfalls.length >= 2, `${day.date} pitfalls`);
     assert.ok(lecture.quiz.length >= 2, `${day.date} quiz`);
+    assert.ok(lecture.plain.trim().length >= 20, `${day.date} plain-language explanation`);
+    assert.ok(Array.isArray(lecture.glossary), `${day.date} glossary`);
     for (const question of lecture.quiz) {
       assert.ok(question.question.trim().length > 4, `${day.date} quiz question`);
       assert.ok(question.answer.trim().length > 3, `${day.date} quiz answer`);
     }
   }
+});
+
+test("the kickoff and first week use the zero-base rewrite with plain language and term cards", () => {
+  for (const date of [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+  ]) {
+    const lecture = lectures[date];
+    assert.equal(lecture.plain.startsWith("先抓住这一句："), false, `${date} has custom plain rewrite`);
+    assert.ok(lecture.glossary.length >= 3, `${date} term cards`);
+  }
+  assert.match(lectures["2026-12-30"].title, /电脑到底怎么运行/);
+  assert.match(lectures["2026-12-30"].plain, /你写 hello\.c.*机器能懂/);
 });

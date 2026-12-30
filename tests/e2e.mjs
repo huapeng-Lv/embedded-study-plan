@@ -27,13 +27,15 @@ try {
   assert.match(await page.locator(".lecture-entry").innerText(), /地铁讲义/);
   await page.locator('[data-action="open-lecture"]').click();
   assert.equal(await page.locator("#lectureReader").getAttribute("aria-hidden"), "false");
-  assert.match(await page.locator("#readerTitle").innerText(), /源代码到程序/);
+  assert.match(await page.locator("#readerTitle").innerText(), /电脑到底怎么运行/);
+  assert.match(await page.locator(".lecture-plain").innerText(), /hello\.c.*机器能懂/);
+  assert.equal(await page.locator(".lecture-glossary dl > div").count() >= 5, true, "plain-language term cards");
   assert.equal(await page.locator(".lecture-point").count() >= 3, true, "lecture points");
   assert.equal(await page.locator(".lecture-quiz__item").count() >= 2, true, "lecture self-check");
   await page.locator('[data-font="2"]').click();
   assert.equal(await page.locator(".reader__surface").getAttribute("data-font-size"), "2");
   await page.locator("#readerNext").click();
-  assert.match(await page.locator("#readerTitle").innerText(), /变量、输入与条件/);
+  assert.match(await page.locator("#readerTitle").innerText(), /程序怎样记住并判断数据/);
   await page.waitForTimeout(250);
   let saved;
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
