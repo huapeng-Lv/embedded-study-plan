@@ -153,3 +153,24 @@ test("the kickoff and first week use the zero-base rewrite with plain language a
   assert.match(lectures["2026-12-30"].title, /电脑到底怎么运行/);
   assert.match(lectures["2026-12-30"].plain, /你写 hello\.c.*机器能懂/);
 });
+
+test("the intensive first eight weeks replace generic drills with breadboard hardware labs", () => {
+  const hardwareTasks = plan.days.flatMap((day) =>
+    day.tasks.filter((task) => task.kind === "hardware").map((task) => ({ ...task, date: day.date }))
+  );
+  assert.equal(hardwareTasks.length, 40);
+  assert.equal(hardwareTasks.every((task) => task.duration === 15), true);
+  assert.equal(hardwareTasks.every((task) => task.title === "硬件实验"), true);
+  for (const weekNumber of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const week = plan.weeks.find((item) => item.number === weekNumber);
+    const count = week.days
+      .slice(0, 5)
+      .reduce((sum, day) => sum + day.tasks.filter((task) => task.kind === "hardware").length, 0);
+    assert.equal(count, 5, `week ${weekNumber} has one hardware lab per weekday`);
+  }
+  const hardwareText = hardwareTasks.map((task) => task.text).join("\n");
+  for (const keyword of ["面包板", "LED", "万用表", "上拉", "USB-TTL", "I2C", "RS485", "ESP32", "共地"]) {
+    assert.match(hardwareText, new RegExp(keyword), keyword);
+  }
+  assert.equal(plan.days.find((day) => day.weekNumber === 9).tasks.some((task) => task.kind === "hardware"), false);
+});

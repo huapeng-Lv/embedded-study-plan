@@ -54,6 +54,7 @@
     preview: "览",
     buffer: "缓",
     test: "测",
+    hardware: "硬",
     reflection: "悟",
   };
 

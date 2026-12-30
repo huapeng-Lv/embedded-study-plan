@@ -23,6 +23,11 @@ try {
   assert.match(await page.locator("#heroTitle").innerText(), /开营|第|收官/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "no desktop overflow");
 
+  await page.locator('[data-date="2027-01-04"]').click();
+  assert.equal(await page.locator(".task-row.kind-hardware").count(), 1, "Jan 4 breadboard hardware lab rendered");
+  assert.match(await page.locator(".task-row.kind-hardware").innerText(), /面包板 LED 限流/);
+  await page.locator('[data-date="2026-12-30"]').click();
+
   assert.equal(await page.locator(".lecture-entry").count(), 1, "lecture entry rendered");
   assert.match(await page.locator(".lecture-entry").innerText(), /地铁讲义/);
   await page.locator('[data-action="open-lecture"]').click();

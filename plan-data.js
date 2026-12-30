@@ -63,12 +63,13 @@
         );
 
         source.lab.forEach(([duration, text], index) => {
+          const isHardware = text.startsWith("硬件实验");
           tasks.push(
             task(
               `${date}:computer:${index + 1}`,
               duration,
-              "lab",
-              index === 0 ? "主实作" : "延展实作",
+              isHardware ? "hardware" : "lab",
+              isHardware ? "硬件实验" : index === 0 ? "主实作" : "延展实作",
               text
             )
           );

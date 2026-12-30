@@ -1608,6 +1608,33 @@ kbd {
   background: #efe9ff;
 }
 
+.kind-hardware .task-glyph {
+  color: #8b4a13;
+  background: #ffe8bd;
+  box-shadow: inset 0 0 0 1px rgba(185, 104, 24, 0.12);
+}
+
+.task-row.kind-hardware {
+  border-color: #f0d7b1;
+  background: #fffaf0;
+}
+
+.task-row.kind-hardware .task-heading strong::after {
+  margin-left: 6px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: #99591d;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  content: "BREADBOARD";
+  background: #ffedc8;
+  vertical-align: 1px;
+}
+
+.task-row.kind-hardware.is-done {
+  background: #f7f7ed;
+}
+
 .task-copy {
   display: flex;
   min-width: 0;
