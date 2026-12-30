@@ -1,0 +1,4 @@
+**/*.dSYM/
+day01/c_firstDay
+day01/test
+*.out
