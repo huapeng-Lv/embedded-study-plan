@@ -41,6 +41,9 @@ try {
   assert.equal(await page.locator(".reader__surface").getAttribute("data-font-size"), "2");
   await page.locator("#readerNext").click();
   assert.match(await page.locator("#readerTitle").innerText(), /程序怎样记住并判断数据/);
+  assert.equal(await page.locator(".lecture-syntax-item").count(), 3, "day 2 prints syntax broken down line by line");
+  assert.match(await page.locator(".lecture-syntax-section").innerText(), /size_t/);
+  assert.match(await page.locator(".lecture-syntax-section").innerText(), /%zu/);
   await page.waitForTimeout(250);
   let saved;
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem("embed26.state.v1")));
@@ -57,6 +60,7 @@ try {
   assert.match(saved.notes["2026-12-30"].text, /工具链/);
 
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-date="2026-12-30"]').click();
   assert.equal(await page.locator('[data-task-id="2026-12-30:commute:0"]').isChecked(), true, "checkbox persists");
   assert.match(await page.locator("#reflectionInput").inputValue(), /工具链/);
 

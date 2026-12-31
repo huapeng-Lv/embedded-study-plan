@@ -2677,6 +2677,78 @@ kbd {
   background: #102c28;
 }
 
+.lecture-syntax-intro {
+  margin: -4px 0 13px 49px;
+  color: var(--muted);
+  font-size: var(--reader-body);
+  line-height: 1.65;
+}
+
+.lecture-syntax-list {
+  display: grid;
+  gap: 13px;
+}
+
+.lecture-syntax-item {
+  overflow: hidden;
+  border: 1px solid #d9d2c7;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(23, 58, 53, 0.05);
+}
+
+.lecture-syntax-item > pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: calc(var(--reader-small) + 1px);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  background: #102e2a;
+}
+
+.lecture-syntax-item dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 4px 14px 8px;
+}
+
+.lecture-syntax-item dl > div {
+  display: grid;
+  grid-template-columns: minmax(76px, auto) 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #e7e1d7;
+}
+
+.lecture-syntax-item dl > div:last-child {
+  border-bottom: 0;
+}
+
+.lecture-syntax-item dt {
+  align-self: start;
+  width: fit-content;
+  padding: 4px 7px;
+  border-radius: 7px;
+  color: #8d4535;
+  font-family: var(--font-mono);
+  font-size: calc(var(--reader-small) - 1px);
+  font-weight: 750;
+  white-space: nowrap;
+  background: var(--coral-soft);
+}
+
+.lecture-syntax-item dd {
+  margin: 2px 0 0;
+  color: #40534e;
+  font-size: var(--reader-body);
+  line-height: 1.68;
+}
+
 .lecture-traps {
   display: grid;
   gap: 8px;
@@ -3805,6 +3877,20 @@ body.reader-open {
     padding: 15px 14px;
     border-radius: 14px;
     font-size: calc(var(--reader-small) + 1px);
+  }
+
+  .lecture-syntax-intro {
+    margin-left: 0;
+  }
+
+  .lecture-syntax-item dl {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .lecture-syntax-item dl > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   .lecture-quiz__item summary {

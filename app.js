@@ -646,6 +646,27 @@
             : ""
         }
 
+        ${
+          lecture.syntax?.length
+            ? `
+              <section class="lecture-section lecture-syntax-section">
+                <div class="lecture-section__head"><span>⌘</span><div><small>READ CODE WORD BY WORD</small><h2>把这一行拆开读</h2></div></div>
+                <p class="lecture-syntax-intro">不要一眼扫过去。一个符号一个符号地问：它叫什么、负责什么、少了它会怎样。</p>
+                <div class="lecture-syntax-list">
+                  ${lecture.syntax.map((item) => `
+                    <article class="lecture-syntax-item">
+                      <pre><code>${escapeHtml(item.line)}</code></pre>
+                      <dl>
+                        ${item.parts.map(([token, meaning]) => `<div><dt>${escapeHtml(token)}</dt><dd>${escapeHtml(meaning)}</dd></div>`).join("")}
+                      </dl>
+                    </article>
+                  `).join("")}
+                </div>
+              </section>
+            `
+            : ""
+        }
+
         <section class="lecture-section">
           <div class="lecture-section__head"><span>!</span><div><small>COMMON TRAPS</small><h2>最容易错在哪里</h2></div></div>
           <div class="lecture-traps">

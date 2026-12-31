@@ -152,6 +152,14 @@ test("the kickoff and first week use the zero-base rewrite with plain language a
   }
   assert.match(lectures["2026-12-30"].title, /电脑到底怎么运行/);
   assert.match(lectures["2026-12-30"].plain, /你写 hello\.c.*机器能懂/);
+  const day2 = lectures["2026-12-31"];
+  assert.equal(day2.syntax.length, 3);
+  assert.match(day2.syntax[0].line, /%d/);
+  assert.match(day2.syntax[1].line, /%\.2f/);
+  assert.match(day2.syntax[2].line, /%zu.*sizeof\(int\)/);
+  for (const term of ["%d", "%f", "%.2f", "%zu", "sizeof", "\\n", "size_t"]) {
+    assert.ok(day2.glossary.some((item) => item.term === term), `day 2 glossary contains ${term}`);
+  }
 });
 
 test("the intensive first eight weeks replace generic drills with breadboard hardware labs", () => {
