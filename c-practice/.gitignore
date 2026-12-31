@@ -1,4 +1,6 @@
 **/*.dSYM/
 day01/c_firstDay
 day01/test
+day02/type_lab
+day02/unit_convert
 *.out
