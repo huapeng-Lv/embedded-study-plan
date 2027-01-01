@@ -54,7 +54,12 @@ test("daily workload matches the intensified pre-application schedule", () => {
       .reduce((sum, task) => sum + task.duration, 0);
     if (day.type === "weekday") {
       assert.equal(day.commuteMinutes, 60, `${day.date} commute`);
-      const expected = day.weekNumber >= 1 && day.weekNumber <= 8 ? 105 : 90;
+      const expected =
+        day.date === "2027-01-01"
+          ? 150
+          : day.weekNumber >= 1 && day.weekNumber <= 8
+            ? 105
+            : 90;
       assert.equal(computerMinutes, expected, `${day.date} computer`);
     } else {
       assert.equal(day.commuteMinutes, 0, `${day.date} should have no commute`);
@@ -166,8 +171,9 @@ test("the intensive first eight weeks replace generic drills with breadboard har
   const hardwareTasks = plan.days.flatMap((day) =>
     day.tasks.filter((task) => task.kind === "hardware").map((task) => ({ ...task, date: day.date }))
   );
-  assert.equal(hardwareTasks.length, 40);
-  assert.equal(hardwareTasks.every((task) => task.duration === 15), true);
+  assert.equal(hardwareTasks.length, 41);
+  assert.equal(hardwareTasks.filter((task) => task.date === "2027-01-01" && task.duration === 60).length, 1);
+  assert.equal(hardwareTasks.filter((task) => task.date !== "2027-01-01").every((task) => task.duration === 15), true);
   assert.equal(hardwareTasks.every((task) => task.title === "硬件实验"), true);
   for (const weekNumber of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const week = plan.weeks.find((item) => item.number === weekNumber);

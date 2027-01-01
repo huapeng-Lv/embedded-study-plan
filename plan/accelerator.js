@@ -3,6 +3,13 @@
 
   const raw = window.EMBEDDED_PLAN_RAW;
   const kickoff = raw.weeks.find((week) => week.number === 0);
+  kickoff.days[2].title = "循环、函数、调试与元旦硬件加练";
+  kickoff.days[2].output =
+    "循环追踪程序、函数与打卡器、调试记录，以及一次安全的面包板 LED 入门实验。";
+  kickoff.days[2].lab.push([
+    60,
+    "硬件实验（元旦假期 60′）：先只认元件并核对连通，不接 GPIO——用通断档验证面包板电源轨/同一行五孔连通；分辨 LED 长脚阳极/短脚阴极与平边阴极；读出或测出 220Ω/330Ω/1kΩ 电阻；分辨轻触按键四脚哪两组成对；在 3.3V 电源轨上按 3.3V→220Ω/330Ω→LED→GND 搭限流电路，禁止 LED 直接跨电源、禁止带电改线。没有万用表就只做目视识别和计算，并标未实测。",
+  ]);
   const original = new Map(
     raw.weeks
       .filter((week) => week.number > 0)
@@ -869,7 +876,7 @@
     totalWeeks: 15,
     kickoffDays: 5,
     totalDays: 110,
-    totalHours: 317,
+    totalHours: 318,
     city: "天津",
     targetRole: "单片机 / RTOS / 物联网开发",
     targetSalary: "6000+ 元/月",
