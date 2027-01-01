@@ -26,6 +26,10 @@ try {
   await page.locator('[data-date="2027-01-04"]').click();
   assert.equal(await page.locator(".task-row.kind-hardware").count(), 1, "Jan 4 breadboard hardware lab rendered");
   assert.match(await page.locator(".task-row.kind-hardware").innerText(), /面包板 LED 限流/);
+  await page.locator('[data-date="2027-01-03"]').click();
+  assert.match(await page.locator(".rest-note").innerText(), /今天不补课、不写代码、不做测验/);
+  assert.equal(await page.locator(".task-row").count(), 0, "rest day has no coding or commute task rows");
+  assert.equal(await page.locator(".lecture-entry").count(), 0, "rest day does not push a lecture");
   await page.locator('[data-date="2026-12-30"]').click();
 
   assert.equal(await page.locator(".lecture-entry").count(), 1, "lecture entry rendered");

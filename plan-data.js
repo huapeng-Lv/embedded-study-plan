@@ -132,6 +132,16 @@
             "把本周测验暴露的最重要问题、修正行动和真实感受写下来。"
           )
         );
+      } else if (source.type === "rest") {
+        tasks.push(
+          task(
+            `${date}:rest`,
+            5,
+            "rest",
+            "休息与充电",
+            "今天不补课、不写代码、不做测验。可以花 5 分钟轻松回看本周，也可以完全不打开学习内容。"
+          )
+        );
       } else {
         source.lab.forEach(([duration, text], index) => {
           tasks.push(
@@ -192,7 +202,8 @@
         date,
         dateObj,
         weekday: WEEKDAY_NAMES[dateObj.getDay()],
-        isWeekend: !isWeekday,
+        isWeekend: source.type === "saturday",
+        isRest: source.type === "rest",
         type: source.type,
         title: source.title,
         goal: source.goal,
@@ -206,7 +217,9 @@
         dayIndex: offset + 1,
         dayInWeek: dayIndex + 1,
         reflectionPrompt:
-          raw.reflectionPrompts[week.phase][(offset + week.phase) % raw.reflectionPrompts[week.phase].length],
+          source.type === "rest"
+            ? "休息日不要求打卡。如果愿意，只写一句：这周最需要保留或停止的一件事是什么？"
+            : raw.reflectionPrompts[week.phase][(offset + week.phase) % raw.reflectionPrompts[week.phase].length],
         tasks,
         commuteMinutes,
         computerMinutes,

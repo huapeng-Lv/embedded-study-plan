@@ -56,13 +56,36 @@ test("daily workload matches the intensified pre-application schedule", () => {
       assert.equal(day.commuteMinutes, 60, `${day.date} commute`);
       const expected = day.weekNumber >= 1 && day.weekNumber <= 8 ? 105 : 90;
       assert.equal(computerMinutes, expected, `${day.date} computer`);
-    } else {
+    } else if (day.type === "saturday") {
       assert.equal(day.commuteMinutes, 0, `${day.date} should have no commute`);
       const expected = day.weekNumber >= 1 && day.weekNumber <= 8 ? 240 : 180;
-      assert.equal(computerMinutes, expected, `${day.date} weekend`);
+      assert.equal(computerMinutes, expected, `${day.date} Saturday`);
+    } else {
+      assert.equal(day.type, "rest", `${day.date} Sunday must be a real rest day`);
+      assert.equal(day.commuteMinutes, 0, `${day.date} rest commute`);
+      assert.equal(computerMinutes, 5, `${day.date} optional reflection only`);
     }
-    assert.equal(day.tasks.filter((task) => task.kind === "reflection").length, 1);
+    assert.equal(
+      day.tasks.filter((task) => task.kind === "reflection").length,
+      day.isRest ? 0 : 1
+    );
   }
+});
+
+test("every Sunday is a real rest day with no lessons, coding, tests or commute tasks", () => {
+  const restDays = plan.days.filter((day) => day.type === "rest");
+  assert.equal(restDays.length, 16);
+  assert.equal(restDays.every((day) => day.weekday === "星期日"), true);
+  for (const day of restDays) {
+    assert.equal(day.tasks.length, 1, `${day.date} rest task count`);
+    assert.equal(day.tasks[0].kind, "rest");
+    assert.equal(day.tasks[0].duration, 5);
+    assert.equal(day.test, null);
+    assert.match(day.goal, /不安排地铁阅读、代码、测验或项目补课/);
+    assert.equal(day.tasks.some((task) => task.kind === "hardware" || task.kind === "lab"), false);
+  }
+  const totalHours = plan.days.reduce((sum, day) => sum + day.totalMinutes, 0) / 60;
+  assert.ok(totalHours > 262 && totalHours < 263, `rest-aware total hours ${totalHours}`);
 });
 
 test("weekdays integrate learning, work, and closure without empty tasks", () => {

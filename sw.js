@@ -1,4 +1,4 @@
-const CACHE = "embed15-v6";
+const CACHE = "embed15-v7";
 const ASSETS = [
   "./",
   "./index.html",

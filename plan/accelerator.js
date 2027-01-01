@@ -859,6 +859,23 @@
   finalWeek.days[6].output =
     "结业总结、五维自评、4 周与 30/60/90 天计划；继续投递到拿到并选择合适 offer。";
 
+  const makeRestDay = (weekNumber) => ({
+    type: "rest",
+    title:
+      weekNumber === 0
+        ? "休息日：开营结束，先恢复精力"
+        : weekNumber === 15
+          ? "休息日：结营后休息，不补课"
+          : `第 ${weekNumber} 周休息日：完全充电`,
+    goal: "今天不安排地铁阅读、代码、测验或项目补课。让大脑整理本周内容；休息本身也是计划的一部分。",
+    lab: [],
+    output: "恢复精力；不设交付物，不补偿性加练。",
+  });
+  kickoff.days[4] = makeRestDay(0);
+  weeks.forEach((week) => {
+    week.days[6] = makeRestDay(week.number);
+  });
+
   raw.meta = {
     ...raw.meta,
     title: "嵌入式求职冲刺 · 15 周加速版",
@@ -869,7 +886,7 @@
     totalWeeks: 15,
     kickoffDays: 5,
     totalDays: 110,
-    totalHours: 317,
+    totalHours: 262.3,
     city: "天津",
     targetRole: "单片机 / RTOS / 物联网开发",
     targetSalary: "6000+ 元/月",
@@ -878,7 +895,7 @@
       firstWeeks: 8,
       weekdayComputerMinutes: 105,
       weekendComputerMinutes: 240,
-      note: "前 8 周工作日电脑 105 分钟、周末每天 240 分钟；投递后回到 90/180 分钟，并为面试让路。",
+      note: "前 8 周工作日电脑 105 分钟、周六 240 分钟；投递后工作日 90 分钟、周六 180 分钟。每周日为完整休息日，只保留可选 5 分钟回看，不给面试或其他任务让路。",
     },
   };
 
