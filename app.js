@@ -55,7 +55,6 @@
     buffer: "缓",
     test: "测",
     hardware: "硬",
-    rest: "休",
     reflection: "悟",
   };
 
@@ -86,7 +85,6 @@
   }
 
   function isTaskDone(day, task) {
-    if (task.kind === "rest") return true;
     if (task.kind === "reflection") return getNote(day.date).text.trim().length > 0;
     return Boolean(state.completions[task.id]);
   }
@@ -422,10 +420,7 @@
     const note = getNote(day.date);
     const commute = day.tasks.filter((task) => task.id.includes(":commute:"));
     const computer = day.tasks.filter(
-      (task) =>
-        !task.id.includes(":commute:") &&
-        task.kind !== "reflection" &&
-        task.kind !== "rest"
+      (task) => !task.id.includes(":commute:") && task.kind !== "reflection"
     );
     const score = state.scores[day.date]?.score;
     const lecture = window.EMBEDDED_LECTURES?.[day.date];
@@ -449,13 +444,9 @@
           <h2>${escapeHtml(day.title)}</h2>
           <p class="day-goal">${escapeHtml(day.goal)}</p>
           <div class="day-time-row">
-            ${
-              day.isRest
-                ? `<span><i class="time-icon rest">休</i> 完整休息日</span><span><i class="time-icon total">悟</i> 可选 5 分钟回看</span>`
-                : `${commute.length ? `<span><i class="time-icon metro">M</i> 地铁 ${day.commuteMinutes}′</span>` : `<span><i class="time-icon rest">休</i> 周末无通勤作业</span>`}
-                   <span><i class="time-icon desk">⌘</i> ${day.isWeekend ? "上机" : "电脑"} ${day.computerMinutes}′</span>
-                   <span><i class="time-icon total">Σ</i> 合计 ${formatMinutes(day.totalMinutes)}</span>`
-            }
+            ${commute.length ? `<span><i class="time-icon metro">M</i> 地铁 ${day.commuteMinutes}′</span>` : `<span><i class="time-icon rest">休</i> 周末无通勤作业</span>`}
+            <span><i class="time-icon desk">⌘</i> ${day.isWeekend ? "上机" : "电脑"} ${day.computerMinutes}′</span>
+            <span><i class="time-icon total">Σ</i> 合计 ${formatMinutes(day.totalMinutes)}</span>
           </div>
           <div class="day-progress">
             <div class="day-progress__labels"><span>今日进度</span><strong>${stats.done} / ${stats.total} 项 · ${stats.percent}%</strong></div>
@@ -465,7 +456,7 @@
 
         <div class="day-panel__body">
           ${
-            lecture && !day.isRest
+            lecture
               ? `
                 <button class="lecture-entry ${lectureRead ? "is-read" : ""}" type="button" data-action="open-lecture">
                   <span class="lecture-entry__badge">M</span>
@@ -477,11 +468,6 @@
                   <span class="lecture-entry__arrow">↗</span>
                 </button>
               `
-              : ""
-          }
-          ${
-            day.isRest
-              ? `<div class="rest-note"><span>休息日</span><strong>今天不补课、不写代码、不做测验。</strong><small>休息是计划的一部分。可以关掉网页去散步、运动或陪家人；不必用额外学习补偿。</small></div>`
               : ""
           }
           ${
@@ -502,25 +488,19 @@
               `
               : ""
           }
-          ${
-            computer.length
-              ? `
-                <section class="task-section">
-                  <div class="section-heading">
-                    <div><span class="mini-label">${day.isWeekend ? "WEEKEND LAB" : "DEEP WORK"}</span><h3>${day.isWeekend ? "周末上机" : "电脑实操"}</h3></div>
-                    <span class="section-time">${day.computerMinutes} 分钟</span>
-                  </div>
-                  <div class="task-list">${computer.map((task) => renderTask(day, task)).join("")}</div>
-                </section>
-              `
-              : ""
-          }
+          <section class="task-section">
+            <div class="section-heading">
+              <div><span class="mini-label">${day.isWeekend ? "WEEKEND LAB" : "DEEP WORK"}</span><h3>${day.isWeekend ? "周末上机" : "电脑实操"}</h3></div>
+              <span class="section-time">${day.computerMinutes} 分钟</span>
+            </div>
+            <div class="task-list">${computer.map((task) => renderTask(day, task)).join("")}</div>
+          </section>
 
           <section class="output-card" style="--phase:${phase.color};--phase-soft:${phase.soft}">
-            <span class="output-kicker">${day.isRest ? "REST PRINCIPLE" : "TODAY'S OUTPUT"}</span>
-            <h3>${day.isRest ? "休息日不设交付物" : "今天必须留下的证据"}</h3>
+            <span class="output-kicker">TODAY'S OUTPUT</span>
+            <h3>今天必须留下的证据</h3>
             <p>${escapeHtml(day.output)}</p>
-            ${day.isRest ? "" : `<button class="text-button" type="button" data-action="export-day">导出今日 Markdown <span>↗</span></button>`}
+            <button class="text-button" type="button" data-action="export-day">导出今日 Markdown <span>↗</span></button>
           </section>
 
           <section class="reflection-card ${note.text.trim() ? "is-done" : ""}" id="reflectionCard">
